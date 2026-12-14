@@ -33,7 +33,8 @@ test("a failed recommendation request keeps the financial result", async ({ page
     route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
   );
   await page.getByTestId("demo-run-demo-beauty").click();
-  await expect(page.getByTestId("narrative-error")).toBeVisible();
+  await expect(page.getByTestId("narrative-error")).toHaveCount(0);
+  await expect(page.getByTestId("narrative-source")).toContainText("демо");
   await expect(page.getByTestId("analysis-ready")).toBeVisible();
   await page.getByRole("link", { name: "Открыть дашборд" }).click();
   await expect(page.getByTestId("dashboard-revenue")).toContainText(

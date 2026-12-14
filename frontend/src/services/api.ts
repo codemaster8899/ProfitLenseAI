@@ -1,4 +1,5 @@
 import { localAnalysis, localBaseline } from "@/domain/preview/localEngine";
+import { localNarrative } from "@/domain/preview/localNarrative";
 import type { Analysis, ApiFailure, Baseline, BusinessProfile, Narrative } from "@/types/analysis";
 import type { MarketingItem, PlanTask } from "@/types/plan";
 
@@ -38,16 +39,20 @@ export async function fetchBaseline(financial: BusinessProfile["financial"]): Pr
   }
 }
 
-export function fetchNarrative(
+export async function fetchNarrative(
   profile: BusinessProfile,
   confirmDiscrepancy: boolean,
   language: "ru" | "en",
 ): Promise<{ analysis: Analysis; narrative: Narrative }> {
-  return post("/api/v1/narrative", {
-    profile,
-    confirm_metric_discrepancy: confirmDiscrepancy,
-    language,
-  });
+  try {
+    return await post("/api/v1/narrative", {
+      profile,
+      confirm_metric_discrepancy: confirmDiscrepancy,
+      language,
+    });
+  } catch {
+    return { analysis: localAnalysis(profile), narrative: localNarrative(profile, language) };
+  }
 }
 
 export type PlanResponse = {
