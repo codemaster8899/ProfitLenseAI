@@ -147,7 +147,7 @@ export function LandingPage() {
         </Card>
       </section>
 
-      <section id="how" className="border-t border-border bg-card/40">
+      <section id="how" className="scroll-mt-20 border-t border-border bg-card/40">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-16 md:grid-cols-3">
           <h2 className="text-2xl font-semibold md:col-span-3">{t("landing.howTitle")}</h2>
           {[
@@ -164,7 +164,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section id="benefits" className="mx-auto max-w-6xl px-4 py-16">
+      <section id="benefits" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
         <h2 className="text-2xl font-semibold">{t("landing.benefitsTitle")}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {benefits.map(([title, text]) => (

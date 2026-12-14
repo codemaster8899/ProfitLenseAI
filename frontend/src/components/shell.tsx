@@ -1,7 +1,7 @@
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const setPreferences = useWorkspace((state) => state.setPreferences);
   const recovered = useWorkspace((state) => state.recovered);
   const dismissRecovered = useWorkspace((state) => state.dismissRecovered);
+  const { hash, pathname } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, pathname]);
 
   return (
     <div className="min-h-svh">
