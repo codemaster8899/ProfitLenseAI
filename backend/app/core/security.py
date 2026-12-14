@@ -14,6 +14,19 @@ class SameOriginWriteMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            length = request.headers.get("content-length")
+            if length is not None and length.isdigit():
+                from app.core.config import get_settings
+
+                if int(length) > get_settings().max_request_bytes:
+                    return JSONResponse(
+                        status_code=413,
+                        content={
+                            "code": "request_too_large",
+                            "message_key": "errors.request_too_large",
+                            "details": {},
+                        },
+                    )
             site = request.headers.get("sec-fetch-site")
             if site is not None and site.lower() not in SAFE_SITE:
                 return JSONResponse(

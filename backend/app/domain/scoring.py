@@ -41,6 +41,50 @@ def compute_readiness(profile: Profile) -> Readiness:
     )
 
 
+def readiness_dimensions(profile: Profile) -> dict[str, dict[str, int | str]]:
+    """Practice and visibility groups. This is not a financial-health rating."""
+    practices = profile.existing_practices
+    financial = profile.financial
+    groups = {
+        "retention": (
+            practices.loyalty_program,
+            practices.customer_feedback,
+            practices.email_or_messenger_marketing,
+        ),
+        "sales": (practices.upselling_or_cross_selling,),
+        "marketing_measurement": (
+            practices.business_analytics,
+            financial.monthly_marketing_expenses is not None,
+        ),
+        "automation": (
+            practices.automated_reminders,
+            practices.automated_workflows,
+            practices.ai_tools,
+        ),
+        "financial_visibility": (
+            financial.monthly_revenue is not None,
+            financial.average_order_value is not None,
+            financial.monthly_transactions is not None,
+            financial.gross_margin is not None,
+        ),
+    }
+    result: dict[str, dict[str, int | str]] = {}
+    for name, answers in groups.items():
+        yes_count = sum(1 for answer in answers if answer)
+        result[name] = {
+            "yes_count": yes_count,
+            "answered": len(answers),
+            "score": int(
+                (Decimal(yes_count) / Decimal(len(answers)) * Decimal(100)).quantize(
+                    Decimal("1"),
+                    rounding=ROUND_HALF_UP,
+                )
+            ),
+            "basis": "practices_and_known_inputs",
+        }
+    return result
+
+
 def compute_completeness(profile: Profile, baseline: Baseline) -> Completeness:
     rows = _rows(profile, baseline)
     filled = sum(1 for _name, present in rows if present)

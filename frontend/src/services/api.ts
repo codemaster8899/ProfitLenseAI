@@ -1,4 +1,4 @@
-import type { Analysis, ApiFailure, Baseline, BusinessProfile } from "@/types/analysis";
+import type { Analysis, ApiFailure, Baseline, BusinessProfile, Narrative } from "@/types/analysis";
 
 export class ApiError extends Error {
   readonly failure: ApiFailure;
@@ -29,6 +29,18 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 export function fetchBaseline(financial: BusinessProfile["financial"]): Promise<Baseline> {
   return post<Baseline>("/api/v1/baseline", { financial });
+}
+
+export function fetchNarrative(
+  profile: BusinessProfile,
+  confirmDiscrepancy: boolean,
+  language: "ru" | "en",
+): Promise<{ analysis: Analysis; narrative: Narrative }> {
+  return post("/api/v1/narrative", {
+    profile,
+    confirm_metric_discrepancy: confirmDiscrepancy,
+    language,
+  });
 }
 
 export function fetchAnalysis(

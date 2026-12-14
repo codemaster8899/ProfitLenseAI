@@ -5,13 +5,15 @@ import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { i18n } from "@/i18n";
-import { ApiError, fetchAnalysisOnce } from "@/services/api";
+import { ApiError, fetchAnalysisOnce, fetchNarrative } from "@/services/api";
 import { useWorkspace } from "@/stores/workspace";
+import type { BusinessProfile } from "@/types/analysis";
 
 const stages = [
   "analysis.check",
   "analysis.baseline",
   "analysis.opportunities",
+  "analysisNarrative",
   "analysis.prepare",
 ] as const;
 
@@ -22,15 +24,20 @@ export function AnalysisPage() {
   const runs = useWorkspace((state) => state.runs);
   const currentRunId = useWorkspace((state) => state.currentRunId);
   const saveRun = useWorkspace((state) => state.saveRun);
+  const attachNarrative = useWorkspace((state) => state.attachNarrative);
+  const language = useWorkspace((state) => state.preferences.language);
   const current = runs.find((run) => run.analysis.id === currentRunId) ?? null;
   const confirmed = Boolean(draft?.id === pending?.id && draft?.confirmDiscrepancy);
   const [done, setDone] = useState(false);
+  const [subject, setSubject] = useState<BusinessProfile | null>(null);
   const query = useQuery({
     queryKey: ["analysis", pending?.id, pending?.updated_at, confirmed],
     enabled: pending !== null,
     retry: false,
     queryFn: async () => {
-      const analysis = await fetchAnalysisOnce(pending!, confirmed);
+      const profile = pending!;
+      setSubject(profile);
+      const analysis = await fetchAnalysisOnce(profile, confirmed);
       setDone(true);
       return analysis;
     },
@@ -40,6 +47,17 @@ export function AnalysisPage() {
     if (!pending || !query.data) return;
     saveRun({ profile: pending, analysis: query.data });
   }, [pending, query.data, saveRun]);
+
+  const narrative = useQuery({
+    queryKey: ["narrative", subject?.id, subject?.updated_at, language, confirmed],
+    enabled: subject !== null && (done || query.isSuccess),
+    retry: false,
+    queryFn: async () => {
+      const result = await fetchNarrative(subject!, confirmed, language);
+      if (query.data) attachNarrative(query.data.id, result.narrative);
+      return result;
+    },
+  });
 
   const failed = query.error instanceof Error ? query.error : null;
   const ready = done || query.isSuccess;
@@ -66,7 +84,8 @@ export function AnalysisPage() {
     );
   }
 
-  const stage = ready ? 4 : query.isFetching ? 1 : 0;
+  const narrativeSettled = narrative.isSuccess || narrative.isError;
+  const stage = !ready ? (query.isFetching ? 1 : 0) : narrativeSettled ? 5 : 3;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16">
@@ -86,9 +105,30 @@ export function AnalysisPage() {
           );
         })}
       </ol>
+      {narrative.isError ? (
+        <div className="mt-6" role="alert" data-testid="narrative-error">
+          <p className="text-sm text-destructive">{t("phase2.sourceUnavailable")}</p>
+          <Button type="button" className="mt-3 h-11" onClick={() => void narrative.refetch()}>
+            {t("phase2.retryNarrative")}
+          </Button>
+        </div>
+      ) : null}
       {ready ? (
         <div className="mt-8" data-testid="analysis-ready">
           <p className="font-medium">{t("analysis.ready")}</p>
+          {narrative.data ? (
+            <p className="mt-2 text-sm text-muted-foreground" data-testid="narrative-source">
+              {t(
+                narrative.data.narrative.source === "demo"
+                  ? "phase2.sourceDemo"
+                  : narrative.data.narrative.source === "ai"
+                    ? "phase2.sourceAi"
+                    : narrative.data.narrative.source === "unavailable"
+                      ? "phase2.sourceUnavailable"
+                      : "phase2.sourceRules",
+              )}
+            </p>
+          ) : null}
           <Button asChild className="mt-4 h-11">
             <Link to="/dashboard">{t("analysis.open")}</Link>
           </Button>

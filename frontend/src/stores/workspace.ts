@@ -2,7 +2,8 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { emptyValues, type AssessmentValues } from "@/features/assessment/catalog";
-import type { BusinessProfile, SavedRun } from "@/types/analysis";
+import type { BusinessProfile, Narrative, SavedRun } from "@/types/analysis";
+import type { DraftScenario, SavedScenario } from "@/types/scenario";
 
 export type Draft = {
   id: string;
@@ -26,12 +27,20 @@ type Workspace = {
   currentRunId: string | null;
   pending: BusinessProfile | null;
   recovered: string | null;
+  scenarios: SavedScenario[];
+  compareIds: string[];
+  draftScenario: DraftScenario | null;
   setPreferences: (patch: Partial<Preferences>) => void;
   setDraft: (draft: Draft | null) => void;
   patchDraft: (patch: Partial<Draft>) => void;
   setPending: (profile: BusinessProfile | null) => void;
   saveRun: (run: SavedRun) => void;
+  attachNarrative: (analysisId: string, narrative: Narrative) => void;
   openRun: (analysisId: string) => void;
+  setDraftScenario: (draft: DraftScenario | null) => void;
+  saveScenario: (scenario: SavedScenario) => void;
+  deleteScenario: (scenarioId: string) => void;
+  setCompareIds: (ids: string[]) => void;
   deleteRun: (analysisId: string) => void;
   clearAll: () => void;
   dismissRecovered: () => void;
@@ -39,7 +48,15 @@ type Workspace = {
 
 const initial: Pick<
   Workspace,
-  "preferences" | "draft" | "runs" | "currentRunId" | "pending" | "recovered"
+  | "preferences"
+  | "draft"
+  | "runs"
+  | "currentRunId"
+  | "pending"
+  | "recovered"
+  | "scenarios"
+  | "compareIds"
+  | "draftScenario"
 > = {
   preferences: { language: "ru", theme: "dark" },
   draft: null,
@@ -47,6 +64,9 @@ const initial: Pick<
   currentRunId: null,
   pending: null,
   recovered: null,
+  scenarios: [],
+  compareIds: [],
+  draftScenario: null,
 };
 
 const storage = {
@@ -55,7 +75,7 @@ const storage = {
       const raw = localStorage.getItem(name);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as { version?: number };
-      if (parsed.version !== 1) {
+      if (parsed.version !== 1 && parsed.version !== 2) {
         localStorage.setItem(`${name}.quarantine`, raw);
         localStorage.removeItem(name);
         sessionStorage.setItem("profitlens.recovered", "incompatible");
@@ -87,12 +107,35 @@ export const useWorkspace = create<Workspace>()(
         set({ draft: { ...current, ...patch, updatedAt: new Date().toISOString() } });
       },
       setPending: (pending) => set({ pending }),
-      saveRun: (run) =>
+      saveRun: (run) => {
+        const previous = get().runs.find((item) => item.analysis.id === run.analysis.id);
+        const next = { ...run, narrative: run.narrative ?? previous?.narrative ?? null };
         set({
-          runs: [run, ...get().runs.filter((item) => item.analysis.id !== run.analysis.id)],
+          runs: [next, ...get().runs.filter((item) => item.analysis.id !== run.analysis.id)],
           currentRunId: run.analysis.id,
           pending: null,
+        });
+      },
+      attachNarrative: (analysisId, narrative) =>
+        set({
+          runs: get().runs.map((run) =>
+            run.analysis.id === analysisId ? { ...run, narrative } : run,
+          ),
         }),
+      setDraftScenario: (draftScenario) => set({ draftScenario }),
+      saveScenario: (scenario) =>
+        set({
+          scenarios: [scenario, ...get().scenarios.filter((item) => item.id !== scenario.id)].slice(
+            0,
+            12,
+          ),
+        }),
+      deleteScenario: (scenarioId) =>
+        set({
+          scenarios: get().scenarios.filter((item) => item.id !== scenarioId),
+          compareIds: get().compareIds.filter((id) => id !== scenarioId),
+        }),
+      setCompareIds: (compareIds) => set({ compareIds: compareIds.slice(0, 3) }),
       openRun: (analysisId) => set({ currentRunId: analysisId }),
       deleteRun: (analysisId) => {
         const runs = get().runs.filter((item) => item.analysis.id !== analysisId);
@@ -110,8 +153,15 @@ export const useWorkspace = create<Workspace>()(
     }),
     {
       name: "profitlens.v1",
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => storage),
+      migrate: (persisted, version) => {
+        const state = persisted as Workspace;
+        if (version < 2) {
+          return { ...state, scenarios: [], compareIds: [], draftScenario: null };
+        }
+        return state;
+      },
       onRehydrateStorage: () => () => {
         const flag = sessionStorage.getItem("profitlens.recovered");
         if (flag) useWorkspace.setState({ recovered: flag });

@@ -127,7 +127,36 @@ export type ApiFailure = {
   details: Record<string, unknown>;
 };
 
+export type OpportunityNote = {
+  opportunity_id: string;
+  explanation: string;
+  actions: string[];
+  experiment: string;
+  success_metric: string;
+  risk: string;
+};
+
+export type Narrative = {
+  source: "ai" | "demo" | "rules" | "unavailable";
+  provider: string;
+  model: string | null;
+  error_code: string | null;
+  executive_summary: string;
+  strengths: string[];
+  challenges: string[];
+  opportunity_notes: OpportunityNote[];
+  quick_wins: string[];
+  strategic: string[];
+  recommendations: string[];
+  industry_examples: string[];
+  experiments: string[];
+  success_metrics: string[];
+  risks: string[];
+  missing_information: string[];
+};
+
 export type SavedRun = {
   profile: BusinessProfile;
   analysis: Analysis;
+  narrative?: Narrative | null;
 };

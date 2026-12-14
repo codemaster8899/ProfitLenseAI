@@ -1,8 +1,21 @@
-# ProfitLens AI — Phase 1 implementation plan
+# ProfitLens AI — implementation plan
 
-Phase 1 is shipped. The behavior that landed is recorded in `docs/PHASE_1_HANDOFF.md` and `docs/ARCHITECTURE.md`. This file is the plan those docs followed.
+Phase 1 and Phase 2 are shipped. Phase 1 behavior is in `docs/PHASE_1_HANDOFF.md`. Phase 2 behavior is in `docs/PHASE_2_HANDOFF.md` and `docs/AI_INTEGRATION.md`.
 
-Phase 1 delivers a usable diagnostic product: landing, assessment, deterministic financial analysis, opportunity discovery, dashboard, demos, and local history. Phase 2 and Phase 3 stay as typed seams only.
+## Phase 2 milestones
+
+1. Combined scenario engine in Python, reusing the Phase 1 formulas, with overlap, capacity, ramp, and presets.
+2. The same projection in TypeScript so the simulator updates without a request.
+3. Narrative providers: Anthropic, labeled demo copy, and rules. Structured output is validated. Digits in model text reject that response.
+4. `POST /api/analysis` and `POST /api/v1/narrative` return the recalculated analysis even when the model fails.
+5. Dashboard sections: overview, opportunities, simulator. No action-plan or report links.
+6. Saved scenarios in version 2 of the local store, without stored totals.
+
+Phase 3 remains the action plan, marketing toolkit, shareable report, and PWA.
+
+# Phase 1 plan
+
+Phase 1 delivers the diagnostic: landing, assessment, deterministic financial analysis, opportunity discovery, dashboard, demos, and local history. The notes below are the plan that build followed. Where they say a Phase 2 feature is absent, `docs/PHASE_2_HANDOFF.md` supersedes them.
 
 ## Stack
 
@@ -24,7 +37,7 @@ The original Next.js sketch is replaced by the monorepo below.
 | Containers | Docker Compose |
 | Deploy target | Vite frontend (Vercel) and FastAPI (Render) |
 
-AI, the scenario simulator, action plans, report export, and PWA behavior are intentionally not implemented.
+Action plans, report export, and PWA behavior were intentionally left for Phase 3. The simulator and the narrative landed in Phase 2.
 
 ## Architecture decisions
 

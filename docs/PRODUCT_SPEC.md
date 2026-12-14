@@ -24,16 +24,17 @@ Shipped in this phase:
 - Local history with delete and clear.
 - Privacy copy that matches the real data flow.
 
-Not shipped: generative AI, a simulator, action plans, report files, accounts, and PWA install.
+Left for later phases when Phase 1 shipped: a narrative, a simulator, action plans, report files, accounts, and PWA install.
 
 ## Phase 2 — Intelligence and simulation
 
+Shipped:
+
 - Anthropic Claude through the Python service, with prompts and credentials only on the server.
 - Narrative layered on top of the same numbers. The model must not replace `Decimal` formulas.
-- Interactive scenario builder using `GrowthScenario`.
-- A TypeScript preview calculator for instant slider feedback, revalidated by the backend on save.
-- Advanced dashboard views under `/dashboard/opportunities` and `/dashboard/simulator`.
-- Compatible opportunity combinations. Until a joint scenario exists, the UI keeps estimates separate.
+- Interactive scenario builder. Sliders use the TypeScript preview, which is locked to the Python vectors. `POST /api/v1/scenarios/preview` exposes the same projection.
+- Dashboard views under `/dashboard/opportunities` and `/dashboard/simulator`.
+- Compatible combinations. Overlapping demand stays out of the total until the user confirms the groups are distinct.
 
 ## Phase 3 — Action and distribution
 

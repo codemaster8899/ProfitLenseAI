@@ -13,6 +13,9 @@ describe("local persistence", () => {
       currentRunId: null,
       pending: null,
       recovered: null,
+      scenarios: [],
+      compareIds: [],
+      draftScenario: null,
     });
   });
 
@@ -24,7 +27,27 @@ describe("local persistence", () => {
     const restored = JSON.parse(localStorage.getItem("profitlens.v1") ?? "{}") as {
       version?: number;
     };
-    expect(restored.version).toBe(1);
+    expect(restored.version).toBe(2);
+  });
+
+  it("keeps a version 1 assessment and adds an empty scenario list", async () => {
+    localStorage.setItem(
+      "profitlens.v1",
+      JSON.stringify({
+        version: 1,
+        state: {
+          preferences: { language: "ru", theme: "dark" },
+          draft: null,
+          runs: [{ profile: { id: "kept" }, analysis: { id: "kept" } }],
+          currentRunId: "kept",
+          pending: null,
+          recovered: null,
+        },
+      }),
+    );
+    await useWorkspace.persist.rehydrate();
+    expect(useWorkspace.getState().runs).toHaveLength(1);
+    expect(useWorkspace.getState().scenarios).toEqual([]);
   });
 
   it("quarantines an incompatible version", async () => {

@@ -9,7 +9,9 @@ import { DemoPage } from "@/pages/demo";
 import { HistoryPage } from "@/pages/history";
 import { LandingPage } from "@/pages/landing";
 import { NotFoundPage } from "@/pages/not-found";
+import { OpportunitiesPage } from "@/pages/opportunities";
 import { PrivacyPage } from "@/pages/privacy";
+import { SimulatorPage } from "@/pages/simulator";
 
 export default function App() {
   return (
@@ -21,6 +23,8 @@ export default function App() {
           <Route path="/assessment" element={<AssessmentPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard/opportunities" element={<OpportunitiesPage />} />
+          <Route path="/dashboard/simulator" element={<SimulatorPage />} />
           <Route path="/demo" element={<DemoPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

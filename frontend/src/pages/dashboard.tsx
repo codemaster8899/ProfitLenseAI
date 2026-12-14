@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { valuesFromProfile } from "@/features/assessment/hydrate";
 import { chartRows, hasMutuallyExclusivePair } from "@/features/dashboard/chartRows";
+import { OverviewExtra } from "@/features/dashboard/overview-extra";
 import { formatCount, formatMoney, formatPercentRatio, formatWhen } from "@/lib/format";
 import { decimalToNumber } from "@/lib/numbers";
 import { newDraft, useWorkspace } from "@/stores/workspace";
@@ -108,6 +109,8 @@ export function DashboardPage() {
           </Button>
         </div>
       </div>
+
+      <OverviewExtra run={run} />
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Metric

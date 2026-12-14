@@ -4,7 +4,7 @@ Rules for later coding sessions. Read `docs/ARCHITECTURE.md`, `docs/FINANCIAL_FO
 
 ## Product
 
-ProfitLens AI is a business-growth diagnostic. Phase 1 is rule-based and deterministic. Do not present formulas as AI output.
+ProfitLens AI is a business-growth diagnostic. Financial figures come from the deterministic engine. Narrative text is labeled `ai`, `demo`, `rules`, or `unavailable`. Do not present rules or demo copy as a model answer, and do not let the model replace a calculated figure.
 
 ## Stack
 
@@ -18,21 +18,21 @@ Do not add Next.js, a second component library, authentication, payments, or a d
 ## Architecture rules
 
 - Monetary calculations live in `backend/app/domain`. Keep that package free of FastAPI, Pydantic, and React.
-- Do not reimplement opportunity math in TypeScript. The Phase 2 seam is `frontend/src/domain/preview`. Any preview calculator must match `docs/FINANCIAL_FORMULAS.md` and needs vector tests against Python.
+- Do not reimplement the Phase 1 opportunity rows in TypeScript. The scenario preview in `frontend/src/domain/preview/scenario.ts` must match `docs/FINANCIAL_FORMULAS.md` and the Python vectors.
 - Serialize money as decimal strings. Do not send binary floats for money.
 - Empty inputs are `null`. Never coerce a blank field to zero.
 - Do not invent inactive customers, leads, benchmarks, or capacity.
-- Do not sum overlapping revenue opportunities. Honor `combination_policy`.
+- Do not sum the Phase 1 opportunity rows. `combination_policy.do_not_sum_revenue` stays true. Combined scenarios go through `project_scenario` and must keep overlapping demand groups separate until the user confirms they are distinct.
 - Do not describe additional revenue as profit. Contribution is a separate field and stays null when cost or margin inputs are missing.
 - Returning-customer rate is not retention and is not churn.
 - Currency selection formats amounts. It does not convert them.
 - User-facing copy comes from `frontend/src/i18n`. Add Russian and English together.
 - Default language is Russian. Default theme is dark.
-- Persist client state in `localStorage` under version `1`. Incompatible or corrupt payloads are quarantined and reset. Do not crash the app.
+- Persist client state in `localStorage` under `profitlens.v1` at persist version `2`. Version 1 migrates. Any other version, and corrupt JSON, is quarantined. Do not crash the app. Do not store scenario totals as the source of truth.
 - Do not log business names, free text, or financial payloads.
 - State-changing API routes reject a present `Sec-Fetch-Site` header that is not `same-origin` or `none`. Do not compare `Origin` with `Host`.
-- Do not add navigation to unfinished Phase 2 or Phase 3 routes.
-- Do not call Anthropic from the Phase 1 analysis path. `backend/app/services/ai/` is a seam. Credentials stay on the server and out of `VITE_` variables.
+- Dashboard navigation is overview, opportunities, and simulator. Do not add links to an action plan or a report until those screens exist.
+- `POST /api/v1/analysis` stays rule-based. Anthropic is called only from the narrative path, and only on the server. Credentials stay out of `VITE_` variables.
 - Illustrative assumptions live in `backend/app/domain/financial/assumptions.py` and must stay in sync with the formula doc.
 - Demo profiles are `frontend/src/features/demo/demo_profiles.json`. Backend tests load that file. Do not keep a second copy.
 - Appointment industries: `beauty_salon`, `fitness_studio`, `medical_clinic`, `education`.

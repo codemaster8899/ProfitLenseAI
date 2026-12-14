@@ -4,7 +4,7 @@ ProfitLens AI is a business-growth diagnostic for small and medium-sized compani
 
 The Russian tagline is «Найдите скрытые точки роста вашего бизнеса за 3 минуты».
 
-Phase 1 is rules and formulas. It does not call a language model, and it does not add opportunity estimates into one total.
+Phase 1 is the deterministic assessment. Phase 2 adds a labeled narrative, the opportunity map, and the «А что, если...?» simulator. The model never replaces a calculated figure. Phase 1 opportunity rows are still not added into one total. A scenario total is a separate calculation with explicit overlap rules.
 
 ## Run it locally
 
@@ -13,7 +13,7 @@ Start the API:
 ```bash
 cd backend
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev,ai]"
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8742
 ```
 
@@ -27,13 +27,14 @@ npm run dev
 
 Open the Vite address printed in the terminal. The dev server proxies `/api` to port 8742, so the browser talks to one origin.
 
-Copy `.env.example` if you need to change `CORS_ORIGINS`. Phase 1 does not read an Anthropic key.
+Copy `.env.example` to configure `CORS_ORIGINS`. To call Claude, set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` on the API process. Leave the key empty to use the app: fictional demos get pre-written recommendations, and a real assessment stays on rules. Neither is labeled as a model answer. The simulator does not call the model.
 
 ## What you can do
 
 - Read the landing page and switch language (Russian or English) and theme (dark or light).
 - Complete the assessment. Blank means unknown. Zero means zero.
 - Open one of the three fictional demos. The dashboard is calculated, not hardcoded.
+- Open «Точки роста» and «Симулятор». Move a slider and the figures update without another model request. Save a scenario, duplicate it, and compare up to three.
 - Reopen a saved assessment from history, or erase one assessment or all local data.
 
 Currency changes number formatting only. Amounts are not converted.

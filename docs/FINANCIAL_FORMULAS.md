@@ -354,3 +354,29 @@ These use the fictional demo inputs and the assumptions above. Tests lock the sa
 **E-commerce conversion.** 20,000 leads, rate `0.04`, `A = 3000` → 200 extra transactions and additional revenue `600000.00`.
 
 **E-commerce higher volume.** Acquired customers `800`. Additional customers `800 / 9`. Additional revenue `266666.67`.
+
+## Combined scenarios (`phase2.v1`)
+
+`POST /api/v1/analysis` still returns each opportunity on its own. `combination_policy.do_not_sum_revenue` stays true. A scenario projection is a separate calculation. It does not add the Phase 1 rows.
+
+The balanced preset uses the `phase1.v1` assumptions. Conservative multiplies those ratios by `0.5`. Ambitious multiplies them by `1.5` and caps a ratio at `1`, except marketing efficiency, which caps at `0.9` so volume mode can still divide by `1 - ratio`. These presets are editable illustrations, not forecasts.
+
+### What may be added
+
+- A ticket lift and extra purchases interact. Baseline transactions are lifted with the usual coverage formula. Extra purchases — reactivated buyers, converted leads, recovered visits, extra acquired customers, extra repeat purchases — are priced at the lifted average order, not at the old one and then added again. Subscription retained revenue is not an order and is not multiplied by the ticket lift.
+- Direct savings (fixed expenses, lower acquisition cost) stay in `direct_monthly_savings`. They are not revenue and not profit.
+- Recovered employee time stays in `recovered_capacity`. It is not cash.
+- Incremental gross profit is additional revenue times gross margin, or null when the margin is missing. It is never shown as zero in that case.
+- Incremental contribution starts from that gross profit and subtracts a known reactivation campaign cost. If reactivation is included and the campaign cost is missing, contribution is null.
+
+### What is not added
+
+- `marketing_lower_cac` and `marketing_higher_volume` cannot both be in the total. Volume is excluded.
+- Lead conversion and higher marketing volume share one lead pool. Volume is excluded.
+- Two or more demand levers (reactivation, conversion, appointments, higher volume, transactional retention, subscription retention) are left out of the total until `confirm_distinct_groups` is true. Their individual lines stay visible with `demand_groups_not_confirmed`. One demand lever plus a ticket lift does not need that confirmation.
+
+### Ramp and run-rate
+
+`ramp_months = 0` means the full monthly improvement applies in every month. A ramp of `N` months applies `min(1, month / N)` of the full improvement in that month. The annualized run-rate is the steady-state projected month times 12. The twelve-month cumulative figure is the sum of the ramped months. Those two numbers are not interchangeable.
+
+If the user sets an appointment capacity, recovered visit revenue is scaled down to that cap. Without a cap, the appointment formula still notes that capacity is unknown.
