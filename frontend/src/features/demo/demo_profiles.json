@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "demo-beauty",
+      "business_name": "Ателье «Луна»",
+      "industry": "beauty_salon",
+      "business_model": "service",
+      "employee_count": "6_15",
+      "currency": "RUB",
+      "business_goal": "increase_profit",
+      "financial": {
+        "monthly_revenue": "1000000",
+        "average_order_value": "2500",
+        "monthly_transactions": "400",
+        "gross_margin": "0.60",
+        "monthly_fixed_operating_expenses": null,
+        "monthly_marketing_expenses": "80000",
+        "average_variable_cost_per_transaction": null,
+        "aov_eligible_coverage": null
+      },
+      "customers": {
+        "monthly_active_customers": null,
+        "returning_customer_rate": "0.35",
+        "inactive_customers": "260",
+        "monthly_leads": null,
+        "lead_to_customer_conversion_rate": null,
+        "customer_acquisition_cost": null,
+        "repeat_purchase_frequency": null,
+        "reactivation_cost_per_inactive_customer": null
+      },
+      "appointments": {
+        "monthly_scheduled_appointments": "450",
+        "average_appointment_value": null,
+        "no_show_rate": "0.08",
+        "missed_appointment_refill_rate": null
+      },
+      "subscription": null,
+      "operations": {
+        "manual_task_employees": null,
+        "monthly_hours_per_employee": null,
+        "automatable_share": null,
+        "hourly_employee_cost": null
+      },
+      "challenges": [
+        "low_average_order",
+        "cancellations_and_no_shows",
+        "retention_difficulty",
+        "high_advertising_cost"
+      ],
+      "existing_practices": {
+        "crm": true,
+        "loyalty_program": false,
+        "referral_program": false,
+        "automated_reminders": false,
+        "email_or_messenger_marketing": true,
+        "upselling_or_cross_selling": false,
+        "customer_feedback": true,
+        "business_analytics": false,
+        "ai_tools": false,
+        "automated_workflows": false
+      },
+      "description": "Вымышленный салон. Цифры заданы как учебный пример и не описывают реальную компанию.",
+      "fictional": true,
+      "created_at": "2026-01-15T09:00:00Z",
+      "updated_at": "2026-01-15T09:00:00Z"
+    },
+    {
+      "id": "demo-coffee",
+      "business_name": "Кофейня «Север»",
+      "industry": "restaurant_cafe",
+      "business_model": "service",
+      "employee_count": "2_5",
+      "currency": "RUB",
+      "business_goal": "increase_revenue",
+      "financial": {
+        "monthly_revenue": "1200000",
+        "average_order_value": "400",
+        "monthly_transactions": "3000",
+        "gross_margin": "0.65",
+        "monthly_fixed_operating_expenses": null,
+        "monthly_marketing_expenses": "40000",
+        "average_variable_cost_per_transaction": null,
+        "aov_eligible_coverage": null
+      },
+      "customers": {
+        "monthly_active_customers": null,
+        "returning_customer_rate": "0.45",
+        "inactive_customers": null,
+        "monthly_leads": null,
+        "lead_to_customer_conversion_rate": null,
+        "customer_acquisition_cost": null,
+        "repeat_purchase_frequency": null,
+        "reactivation_cost_per_inactive_customer": null
+      },
+      "appointments": null,
+      "subscription": null,
+      "operations": {
+        "manual_task_employees": null,
+        "monthly_hours_per_employee": null,
+        "automatable_share": null,
+        "hourly_employee_cost": null
+      },
+      "challenges": ["low_average_order", "not_enough_new_customers"],
+      "existing_practices": {
+        "crm": false,
+        "loyalty_program": true,
+        "referral_program": false,
+        "automated_reminders": false,
+        "email_or_messenger_marketing": false,
+        "upselling_or_cross_selling": true,
+        "customer_feedback": false,
+        "business_analytics": false,
+        "ai_tools": false,
+        "automated_workflows": false
+      },
+      "description": "Вымышленная кофейня. Показатели иллюстративные.",
+      "fictional": true,
+      "created_at": "2026-01-15T09:00:00Z",
+      "updated_at": "2026-01-15T09:00:00Z"
+    },
+    {
+      "id": "demo-ecommerce",
+      "business_name": "Магазин «Северный рынок»",
+      "industry": "ecommerce",
+      "business_model": "product",
+      "employee_count": "2_5",
+      "currency": "RUB",
+      "business_goal": "increase_revenue",
+      "financial": {
+        "monthly_revenue": "2400000",
+        "average_order_value": "3000",
+        "monthly_transactions": "800",
+        "gross_margin": "0.35",
+        "monthly_fixed_operating_expenses": null,
+        "monthly_marketing_expenses": "200000",
+        "average_variable_cost_per_transaction": null,
+        "aov_eligible_coverage": null
+      },
+      "customers": {
+        "monthly_active_customers": null,
+        "returning_customer_rate": null,
+        "inactive_customers": "1200",
+        "monthly_leads": "20000",
+        "lead_to_customer_conversion_rate": "0.04",
+        "customer_acquisition_cost": null,
+        "repeat_purchase_frequency": null,
+        "reactivation_cost_per_inactive_customer": null
+      },
+      "appointments": null,
+      "subscription": null,
+      "operations": {
+        "manual_task_employees": null,
+        "monthly_hours_per_employee": null,
+        "automatable_share": null,
+        "hourly_employee_cost": null
+      },
+      "challenges": ["low_conversion", "customers_rarely_return", "high_advertising_cost"],
+      "existing_practices": {
+        "crm": true,
+        "loyalty_program": false,
+        "referral_program": false,
+        "automated_reminders": false,
+        "email_or_messenger_marketing": true,
+        "upselling_or_cross_selling": true,
+        "customer_feedback": true,
+        "business_analytics": true,
+        "ai_tools": false,
+        "automated_workflows": true
+      },
+      "description": "Вымышленный интернет-магазин. Это не отчёт реальной компании.",
+      "fictional": true,
+      "created_at": "2026-01-15T09:00:00Z",
+      "updated_at": "2026-01-15T09:00:00Z"
+    }
+  ]
+}

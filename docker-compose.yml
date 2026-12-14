@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      CORS_ORIGINS: http://127.0.0.1:4731,http://localhost:4731
+    ports:
+      - "8742:8742"
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "4731:80"

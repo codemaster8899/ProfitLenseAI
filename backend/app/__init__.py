@@ -1,0 +1,1 @@
+"""ProfitLens AI backend."""
