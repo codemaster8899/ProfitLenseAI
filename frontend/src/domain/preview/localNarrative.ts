@@ -92,7 +92,9 @@ type DemoCopy = { summary: string; experiment: string; action: string };
 
 export function localNarrative(profile: BusinessProfile, language: "ru" | "en"): Narrative {
   const lang = language === "en" ? "en" : "ru";
-  const copy = { ...COPY[lang] };
+  const copy: { summary: string; experiment: string; action: string } & Record<string, string> = {
+    ...COPY[lang],
+  };
   const specific = profile.fictional ? DEMO[profile.industry]?.[lang] : undefined;
   if (specific) {
     copy.summary = specific.summary;
