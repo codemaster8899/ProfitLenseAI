@@ -116,6 +116,17 @@ function field(
   return value == null || value === "" ? null : value;
 }
 
+export function phase1Line(
+  profile: BusinessProfile,
+  id: string,
+  transactions: string | null,
+  average: string | null,
+): ScenarioLine | null {
+  const adjustments = adjustmentsForPreset("balanced", {});
+  const margin = field(profile.financial, "gross_margin");
+  return one(profile, id, adjustments, transactions, average, average, margin, false);
+}
+
 export function projectScenario(
   profile: BusinessProfile,
   selected: string[],

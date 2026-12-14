@@ -1,3 +1,4 @@
+import { localAnalysis, localBaseline } from "@/domain/preview/localEngine";
 import type { Analysis, ApiFailure, Baseline, BusinessProfile, Narrative } from "@/types/analysis";
 import type { MarketingItem, PlanTask } from "@/types/plan";
 
@@ -28,8 +29,13 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return payload as T;
 }
 
-export function fetchBaseline(financial: BusinessProfile["financial"]): Promise<Baseline> {
-  return post<Baseline>("/api/v1/baseline", { financial });
+export async function fetchBaseline(financial: BusinessProfile["financial"]): Promise<Baseline> {
+  try {
+    return await post<Baseline>("/api/v1/baseline", { financial });
+  } catch (error) {
+    if (!engineUnreachable(error)) throw error;
+    return localBaseline(financial);
+  }
 }
 
 export function fetchNarrative(
@@ -82,14 +88,24 @@ export function fetchToolkit(
   });
 }
 
-export function fetchAnalysis(
+export async function fetchAnalysis(
   profile: BusinessProfile,
   confirmDiscrepancy: boolean,
 ): Promise<Analysis> {
-  return post<Analysis>("/api/v1/analysis", {
-    profile,
-    confirm_metric_discrepancy: confirmDiscrepancy,
-  });
+  try {
+    return await post<Analysis>("/api/v1/analysis", {
+      profile,
+      confirm_metric_discrepancy: confirmDiscrepancy,
+    });
+  } catch (error) {
+    if (!engineUnreachable(error)) throw error;
+    return localAnalysis(profile);
+  }
+}
+
+function engineUnreachable(error: unknown): boolean {
+  if (error instanceof ApiError) return error.failure.code === "request_failed";
+  return true;
 }
 
 const inflight = new Map<string, Promise<Analysis>>();
