@@ -93,7 +93,9 @@ const storage = {
         sessionStorage.setItem("profitlens.recovered", "incompatible");
         return null;
       }
-      return raw;
+      const stored = JSON.parse(raw) as { state?: { draft?: unknown } };
+      if (stored.state) stored.state.draft = null;
+      return JSON.stringify(stored);
     } catch {
       const raw = localStorage.getItem(name);
       if (raw) localStorage.setItem(`${name}.quarantine`, raw);
@@ -245,7 +247,9 @@ export const useWorkspace = create<Workspace>()(
         }
         return next;
       },
+      partialize: (state) => ({ ...state, draft: null }),
       onRehydrateStorage: () => () => {
+        useWorkspace.setState({ draft: null });
         const flag = sessionStorage.getItem("profitlens.recovered");
         if (flag) useWorkspace.setState({ recovered: flag });
       },

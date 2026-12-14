@@ -199,7 +199,7 @@ export const en: Messages = {
     lead: "There is no account. Assessments are not written to a server database.",
     localTitle: "What stays in the browser",
     local:
-      "The assessment, draft, results, scenarios, plan, texts, language, and theme live in this device’s localStorage.",
+      "Finished assessments, scenarios, the plan, texts, language, and theme stay in this device’s localStorage. An unfinished form is cleared when the page is reloaded.",
     apiTitle: "What is sent to calculate",
     api: "The browser sends the profile to the API so the formulas can run. The server does not store that request or write it to a log.",
     aiTitle: "Artificial intelligence",

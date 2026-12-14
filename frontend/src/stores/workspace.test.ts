@@ -69,6 +69,44 @@ describe("local persistence", () => {
     expect(useWorkspace.getState().draftScenario).toBeNull();
   });
 
+  it("drops a saved form when the page is loaded again", async () => {
+    useWorkspace.setState({
+      draft: {
+        id: "draft-1",
+        step: 2,
+        values: { business_name: "Луна" } as never,
+        fictional: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        confirmDiscrepancy: false,
+      },
+    });
+    const saved = JSON.parse(localStorage.getItem("profitlens.v1") ?? "{}") as {
+      state?: { draft?: unknown };
+    };
+    expect(saved.state?.draft).toBeNull();
+    localStorage.setItem(
+      "profitlens.v1",
+      JSON.stringify({
+        version: 3,
+        state: {
+          preferences: { language: "ru", theme: "dark" },
+          draft: { id: "old", step: 1, values: { business_name: "Север" } },
+          runs: [],
+          currentRunId: null,
+          pending: null,
+          scenarios: [],
+          compareIds: [],
+          draftScenario: null,
+          plans: [],
+          materials: [],
+        },
+      }),
+    );
+    await useWorkspace.persist.rehydrate();
+    expect(useWorkspace.getState().draft).toBeNull();
+  });
+
   it("quarantines an incompatible version", async () => {
     localStorage.setItem("profitlens.v1", JSON.stringify({ version: 0, state: {} }));
     await useWorkspace.persist.rehydrate();
