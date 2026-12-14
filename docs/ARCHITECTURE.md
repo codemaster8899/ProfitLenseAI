@@ -46,4 +46,4 @@ The app uses TypeScript 5.9. The Vite scaffold offered a newer TypeScript, and `
 
 ## What is intentionally absent
 
-No accounts, database, payments, report export, or PWA. The scenario editor is in Phase 2. `vite-plugin-pwa` is the Phase 3 choice and is not installed. The in-memory narrative rate limit is per process and is not a durable public limit. Put a gateway or shared limiter in front of a multi-instance deployment.
+No accounts, database, or payments. The report is generated in the browser from the saved assessment. The service worker in `frontend/public/sw.js` caches the shell and `/assets/` and does not cache `/api`. The in-memory model rate limit is per process and is not a durable public limit. Put a gateway or shared limiter in front of a multi-instance deployment before exposing paid model routes.

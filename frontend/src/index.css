@@ -145,6 +145,19 @@
   letter-spacing: -0.04em;
 }
 
+@media print {
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+
+  .report-sheet {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

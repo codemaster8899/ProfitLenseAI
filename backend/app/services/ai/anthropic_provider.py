@@ -18,9 +18,13 @@ class AnthropicProvider:
         self._retries = retries
 
     def generate(self, profile, analysis: Analysis, language: str) -> Narrative:  # type: ignore[no-untyped-def]
+        system, user = build_prompt(profile, analysis, language)
+        text = self.complete(system, user)
+        return parse_model_json(text, analysis, provider="anthropic", model=self._model)
+
+    def complete(self, system: str, user: str, max_tokens: int = 1600) -> str:
         import anthropic  # type: ignore[import-not-found]
 
-        system, user = build_prompt(profile, analysis, language)
         client = anthropic.Anthropic(api_key=self._api_key, timeout=self._timeout)
         delay = 0.4
         last_error: Exception | None = None
@@ -28,16 +32,13 @@ class AnthropicProvider:
             try:
                 response = client.messages.create(
                     model=self._model,
-                    max_tokens=1600,
+                    max_tokens=max_tokens,
                     system=system,
                     messages=[{"role": "user", "content": user}],
                 )
-                text = "".join(
+                return "".join(
                     block.text for block in response.content if getattr(block, "type", "") == "text"
                 )
-                return parse_model_json(text, analysis, provider="anthropic", model=self._model)
-            except ValueError:
-                raise
             except Exception as exc:  # noqa: BLE001 — provider errors become a fallback
                 last_error = exc
                 name = exc.__class__.__name__
@@ -50,4 +51,4 @@ class AnthropicProvider:
                     raise RuntimeError(name) from last_error
                 time.sleep(delay)
                 delay *= 2
-        raise RuntimeError("ai_unavailable")
+        raise RuntimeError("ai_unavailable") from last_error

@@ -2,6 +2,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.narrative import NarrativeRequest, narrative
+from app.api.v1.planning import (
+    ActionPlanRequest,
+    MarketingRequest,
+    action_plan,
+    marketing_toolkit,
+)
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import install_exception_handlers
@@ -37,6 +43,14 @@ def create_app() -> FastAPI:
     @app.post("/api/analysis")
     def analysis_alias(request: NarrativeRequest) -> dict[str, object]:
         return narrative(request)
+
+    @app.post("/api/action-plan")
+    def action_plan_alias(request: ActionPlanRequest) -> dict[str, object]:
+        return action_plan(request)
+
+    @app.post("/api/marketing-toolkit")
+    def marketing_alias(request: MarketingRequest) -> dict[str, object]:
+        return marketing_toolkit(request)
 
     return app
 

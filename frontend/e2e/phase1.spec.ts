@@ -112,6 +112,7 @@ test("assessment survives a reload and can be deleted", async ({ page }) => {
   );
   await page.goto("/history");
   await page.getByRole("button", { name: "Удалить", exact: true }).click();
+  await page.getByRole("button", { name: "Удалить оценку", exact: true }).click();
   await expect(page.getByText("История появится")).toBeVisible();
   await page.getByTestId("history-clear").click();
   await page.getByTestId("clear-confirm").click();

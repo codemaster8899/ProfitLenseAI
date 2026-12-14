@@ -34,3 +34,11 @@ One JSON object with `executive_summary`, `strengths`, `challenges`, `opportunit
 Timeouts, rate limits, and invalid JSON keep the financial analysis and set `error_code` to `ai_unavailable`, `rate_limited`, or `invalid_ai_response`. The analysis screen can retry the narrative without repeating the assessment. Identical calls are cached in memory for ten minutes, keyed by profile id, update time, analysis id, language, and model. The rate limit is a process-local token bucket. It resets on restart and does not coordinate across instances. A public deployment needs a gateway or a shared limiter in front of the API.
 
 The API does not log the business payload. `GET /api/health` returns `ai_configured` as a boolean and does not return the key, the prompt, or a stack trace.
+
+## Action plan and marketing drafts
+
+`POST /api/v1/action-plan` and `POST /api/marketing-toolkit` (also mounted at `/api/v1/marketing-toolkit`) recalculate the profile, then ask the same provider for JSON. The prompt does not include money amounts. A task must use an opportunity id from the analysis and a week from 1 to 4. Marketing kinds come from the opportunity family. A claim with a large number, a currency sign, a guarantee, or a scarcity phrase is rejected.
+
+Without a key, `source` is `demo` only for `fictional: true`, and the copy is labeled. A real profile returns `source: unavailable`, `error_code: missing_credentials`, and an empty list. The client does not replace that empty list with demo sentences. If the request fails on the network and the profile is fictional, the browser uses a labeled local example so the static host still has a complete demo. A real profile shows the unavailable state and no prepared text.
+
+Aliases: `POST /api/action-plan` and `POST /api/marketing-toolkit`.

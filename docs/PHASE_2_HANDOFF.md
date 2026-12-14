@@ -29,8 +29,8 @@ The suite does not call Anthropic. The optional `anthropic` package is imported 
 - The published static host serves the frontend. The narrative and the authoritative preview need the API behind `/api`. The simulator and saved scenarios work from the assessment already stored in the browser.
 - The rate limit and the narrative cache are in memory. They are not durable across instances or restarts.
 - Readiness dimensions are practice and visibility counts. They are not a financial-health rating. The original 0–100 practice score is unchanged.
-- Phase 3 is still open: the action plan, marketing toolkit, shareable report, and PWA. Do not add those routes to the navigation until they work.
+- Phase 3 is recorded in `docs/FINAL_HANDOFF.md`. The scenario engine and the source labels in this document still apply.
 
 ## Phase 3
 
-Keep the scenario engine and the narrative source labels. An action plan should reference opportunity ids and the saved scenario assumptions. It should not invent a new total. A report export should render the deterministic figures and quote narrative text as text, not as HTML.
+Keep the scenario engine and the narrative source labels. An action plan references opportunity ids and the saved scenario assumptions. It does not invent a new total. A report renders deterministic figures as text.

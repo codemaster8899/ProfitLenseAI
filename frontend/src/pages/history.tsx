@@ -14,7 +14,9 @@ export function HistoryPage() {
   const openRun = useWorkspace((state) => state.openRun);
   const deleteRun = useWorkspace((state) => state.deleteRun);
   const clearAll = useWorkspace((state) => state.clearAll);
+  const duplicateRun = useWorkspace((state) => state.duplicateRun);
   const [confirm, setConfirm] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
@@ -41,7 +43,7 @@ export function HistoryPage() {
                     )}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     className="h-11"
@@ -56,11 +58,69 @@ export function HistoryPage() {
                     type="button"
                     variant="outline"
                     className="h-11"
-                    data-testid={`history-delete-${run.analysis.id}`}
-                    onClick={() => deleteRun(run.analysis.id)}
+                    onClick={() => {
+                      openRun(run.analysis.id);
+                      navigate("/dashboard/action-plan");
+                    }}
                   >
-                    {t("history.delete")}
+                    {t("history.openPlan")}
                   </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => {
+                      openRun(run.analysis.id);
+                      navigate("/dashboard/report");
+                    }}
+                  >
+                    {t("history.openReport")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => {
+                      duplicateRun(run.analysis.id);
+                      navigate("/assessment");
+                    }}
+                  >
+                    {t("history.duplicate")}
+                  </Button>
+                  {pendingDelete === run.analysis.id ? (
+                    <>
+                      <p className="w-full text-sm">{t("history.deleteAsk")}</p>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        className="h-11"
+                        onClick={() => {
+                          deleteRun(run.analysis.id);
+                          setPendingDelete(null);
+                        }}
+                      >
+                        {t("history.deleteYes")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11"
+                        onClick={() => setPendingDelete(null)}
+                      >
+                        {t("history.cancel")}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11"
+                      data-testid={`history-delete-${run.analysis.id}`}
+                      onClick={() => setPendingDelete(run.analysis.id)}
+                    >
+                      {t("history.delete")}
+                    </Button>
+                  )}
                 </div>
               </div>
             </li>

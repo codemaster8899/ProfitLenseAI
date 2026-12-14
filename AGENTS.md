@@ -28,10 +28,10 @@ Do not add Next.js, a second component library, authentication, payments, or a d
 - Currency selection formats amounts. It does not convert them.
 - User-facing copy comes from `frontend/src/i18n`. Add Russian and English together.
 - Default language is Russian. Default theme is dark.
-- Persist client state in `localStorage` under `profitlens.v1` at persist version `2`. Version 1 migrates. Any other version, and corrupt JSON, is quarantined. Do not crash the app. Do not store scenario totals as the source of truth.
+- Persist client state in `localStorage` under `profitlens.v1` at persist version `3`. Versions 1 and 2 migrate. Any other version, and corrupt JSON, is quarantined. Do not crash the app. Do not store scenario totals as the source of truth. Deleting an assessment removes its scenarios, plan, and marketing drafts when no remaining run uses that profile.
 - Do not log business names, free text, or financial payloads.
 - State-changing API routes reject a present `Sec-Fetch-Site` header that is not `same-origin` or `none`. Do not compare `Origin` with `Host`.
-- Dashboard navigation is overview, opportunities, and simulator. Do not add links to an action plan or a report until those screens exist.
+- Dashboard navigation is overview, opportunities, simulator, action plan, and report.
 - `POST /api/v1/analysis` stays rule-based. Anthropic is called only from the narrative path, and only on the server. Credentials stay out of `VITE_` variables.
 - Illustrative assumptions live in `backend/app/domain/financial/assumptions.py` and must stay in sync with the formula doc.
 - Demo profiles are `frontend/src/features/demo/demo_profiles.json`. Backend tests load that file. Do not keep a second copy.
@@ -65,4 +65,4 @@ The Vite server proxies `/api` to port `8742`.
 
 - Phase 1: assessment, engine, discovery, dashboard, demos, history.
 - Phase 2: Claude narratives, scenario API, simulator, advanced dashboard.
-- Phase 3: action plan, marketing toolkit, sharing, PWA, further production hardening.
+- Phase 3: action plan, marketing toolkit, privacy-safe report, PWA. See `docs/FINAL_HANDOFF.md`.

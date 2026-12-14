@@ -1,5 +1,5 @@
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router-dom";
 
@@ -16,6 +16,18 @@ const links = [
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [online, setOnline] = useState(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   const preferences = useWorkspace((state) => state.preferences);
   const setPreferences = useWorkspace((state) => state.setPreferences);
   const recovered = useWorkspace((state) => state.recovered);
@@ -129,6 +141,11 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         ) : null}
       </header>
+      {online ? null : (
+        <div className="border-b border-warning/40 bg-warning/10" role="status">
+          <p className="mx-auto max-w-6xl px-4 py-3 text-sm">{t("phase3.offline")}</p>
+        </div>
+      )}
       {recovered ? (
         <div className="border-b border-warning/40 bg-warning/10" role="status">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 text-sm">

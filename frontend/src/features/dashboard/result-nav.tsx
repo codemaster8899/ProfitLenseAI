@@ -5,6 +5,8 @@ const links = [
   ["/dashboard", "phase2.overview"],
   ["/dashboard/opportunities", "phase2.opportunities"],
   ["/dashboard/simulator", "phase2.simulator"],
+  ["/dashboard/action-plan", "phase3.plan"],
+  ["/dashboard/report", "phase3.report"],
 ] as const;
 
 export function ResultNav() {

@@ -5,6 +5,8 @@ const sections = [
   ["privacy.apiTitle", "privacy.api"],
   ["privacy.aiTitle", "privacy.ai"],
   ["privacy.textTitle", "privacy.text"],
+  ["privacy.reportTitle", "privacy.report"],
+  ["privacy.demoTitle", "privacy.demo"],
   ["privacy.deleteTitle", "privacy.delete"],
 ] as const;
 

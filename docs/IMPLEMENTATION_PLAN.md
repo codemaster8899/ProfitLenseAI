@@ -11,7 +11,16 @@ Phase 1 and Phase 2 are shipped. Phase 1 behavior is in `docs/PHASE_1_HANDOFF.md
 5. Dashboard sections: overview, opportunities, simulator. No action-plan or report links.
 6. Saved scenarios in version 2 of the local store, without stored totals.
 
-Phase 3 remains the action plan, marketing toolkit, shareable report, and PWA.
+## Phase 3 milestones
+
+1. `POST /api/v1/action-plan` and `POST /api/v1/marketing-toolkit` reuse the narrative provider, rate limit, timeout, and structured-output checks. Tasks cite existing opportunity ids. Model text with a large number, a currency sign, or a guarantee is rejected.
+2. `/dashboard/action-plan` shows four weeks, completion, filters, and editable drafts. A changed scenario marks the plan outdated. Replacing a plan that has checked tasks asks first.
+3. `/dashboard/report` prints, copies a share message, draws a card, and uses the Web Share API when the browser has it. Name, revenue, profit, customer counts, and the growth percentage stay out until the user turns them on.
+4. Deleting an assessment also deletes its scenarios, plan, and drafts when no other saved run uses that profile.
+5. The local store is persist version 3. Versions 1 and 2 migrate. The service worker caches the app shell and hashed assets, and it does not cache `/api`.
+6. Without a key, a fictional profile gets a labeled demo plan. A real profile gets an explanation and no prepared tasks.
+
+Phase 3 is the last planned implementation phase. A database is still not part of the product.
 
 # Phase 1 plan
 

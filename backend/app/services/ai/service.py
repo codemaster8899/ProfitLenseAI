@@ -15,6 +15,7 @@ from app.services.ai.narrative import Narrative, OpportunityNote
 _lock = threading.Lock()
 _hits: deque[float] = deque()
 _cache: dict[str, tuple[float, dict[str, object]]] = {}
+_text_cache: dict[str, tuple[float, str]] = {}
 CACHE_SECONDS = 600
 
 
@@ -160,7 +161,36 @@ def _texts(value: object) -> tuple[str, ...]:
     return tuple(str(item) for item in value)
 
 
+def cached_model_text(
+    settings: Settings,
+    cache_key: str,
+    system: str,
+    user: str,
+) -> tuple[str | None, str | None]:
+    if not _allow(settings.rate_limit_per_minute):
+        return None, "rate_limited"
+    with _lock:
+        found = _text_cache.get(cache_key)
+        if found is not None and time.monotonic() - found[0] <= CACHE_SECONDS:
+            return found[1], None
+    provider = AnthropicProvider(
+        settings.anthropic_api_key,
+        settings.anthropic_model,
+        settings.ai_timeout_seconds,
+        settings.ai_retries,
+    )
+    try:
+        text = provider.complete(system, user)
+    except RuntimeError as exc:
+        code = "rate_limited" if "RateLimit" in str(exc) else "ai_unavailable"
+        return None, code
+    with _lock:
+        _text_cache[cache_key] = (time.monotonic(), text)
+    return text, None
+
+
 def reset_ai_state() -> None:
     with _lock:
         _hits.clear()
         _cache.clear()
+        _text_cache.clear()

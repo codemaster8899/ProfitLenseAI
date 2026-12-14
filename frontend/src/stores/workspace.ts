@@ -2,8 +2,10 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { emptyValues, type AssessmentValues } from "@/features/assessment/catalog";
+import { valuesFromProfile } from "@/features/assessment/hydrate";
 import type { BusinessProfile, Narrative, SavedRun } from "@/types/analysis";
 import type { DraftScenario, SavedScenario } from "@/types/scenario";
+import type { ActionPlanRecord, MarketingDraft } from "@/types/plan";
 
 export type Draft = {
   id: string;
@@ -30,6 +32,8 @@ type Workspace = {
   scenarios: SavedScenario[];
   compareIds: string[];
   draftScenario: DraftScenario | null;
+  plans: ActionPlanRecord[];
+  materials: MarketingDraft[];
   setPreferences: (patch: Partial<Preferences>) => void;
   setDraft: (draft: Draft | null) => void;
   patchDraft: (patch: Partial<Draft>) => void;
@@ -41,6 +45,10 @@ type Workspace = {
   saveScenario: (scenario: SavedScenario) => void;
   deleteScenario: (scenarioId: string) => void;
   setCompareIds: (ids: string[]) => void;
+  savePlan: (plan: ActionPlanRecord) => void;
+  setTaskStatus: (planId: string, taskId: string, status: "open" | "done") => void;
+  saveMaterial: (draft: MarketingDraft) => void;
+  duplicateRun: (analysisId: string) => Draft | null;
   deleteRun: (analysisId: string) => void;
   clearAll: () => void;
   dismissRecovered: () => void;
@@ -57,6 +65,8 @@ const initial: Pick<
   | "scenarios"
   | "compareIds"
   | "draftScenario"
+  | "plans"
+  | "materials"
 > = {
   preferences: { language: "ru", theme: "dark" },
   draft: null,
@@ -67,6 +77,8 @@ const initial: Pick<
   scenarios: [],
   compareIds: [],
   draftScenario: null,
+  plans: [],
+  materials: [],
 };
 
 const storage = {
@@ -75,7 +87,7 @@ const storage = {
       const raw = localStorage.getItem(name);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as { version?: number };
-      if (parsed.version !== 1 && parsed.version !== 2) {
+      if (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3) {
         localStorage.setItem(`${name}.quarantine`, raw);
         localStorage.removeItem(name);
         sessionStorage.setItem("profitlens.recovered", "incompatible");
@@ -138,12 +150,76 @@ export const useWorkspace = create<Workspace>()(
       setCompareIds: (compareIds) => set({ compareIds: compareIds.slice(0, 3) }),
       openRun: (analysisId) => set({ currentRunId: analysisId }),
       deleteRun: (analysisId) => {
+        const removed = get().runs.find((item) => item.analysis.id === analysisId);
         const runs = get().runs.filter((item) => item.analysis.id !== analysisId);
+        const profileId = removed?.profile.id;
+        const stillUsed = profileId ? runs.some((item) => item.profile.id === profileId) : false;
         set({
           runs,
           currentRunId:
             get().currentRunId === analysisId ? (runs[0]?.analysis.id ?? null) : get().currentRunId,
+          scenarios: stillUsed
+            ? get().scenarios
+            : get().scenarios.filter((item) => item.profileId !== profileId),
+          plans: stillUsed
+            ? get().plans
+            : get().plans.filter((item) => item.profileId !== profileId),
+          materials: stillUsed
+            ? get().materials
+            : get().materials.filter((item) => item.profileId !== profileId),
+          draftScenario:
+            !stillUsed && get().draftScenario?.profileId === profileId ? null : get().draftScenario,
         });
+      },
+      savePlan: (plan) =>
+        set({
+          plans: [plan, ...get().plans.filter((item) => item.profileId !== plan.profileId)].slice(
+            0,
+            12,
+          ),
+        }),
+      setTaskStatus: (planId, taskId, status) =>
+        set({
+          plans: get().plans.map((plan) =>
+            plan.id === planId
+              ? {
+                  ...plan,
+                  tasks: plan.tasks.map((task) =>
+                    task.id === taskId ? { ...task, status } : task,
+                  ),
+                }
+              : plan,
+          ),
+        }),
+      saveMaterial: (draft) =>
+        set({
+          materials: [
+            draft,
+            ...get().materials.filter(
+              (item) =>
+                !(
+                  item.profileId === draft.profileId &&
+                  item.opportunityId === draft.opportunityId &&
+                  item.tone === draft.tone
+                ),
+            ),
+          ].slice(0, 24),
+        }),
+      duplicateRun: (analysisId) => {
+        const run = get().runs.find((item) => item.analysis.id === analysisId);
+        if (!run) return null;
+        const now = new Date().toISOString();
+        const draft = {
+          id: crypto.randomUUID(),
+          step: 0,
+          values: valuesFromProfile(run.profile),
+          fictional: run.profile.fictional,
+          createdAt: now,
+          updatedAt: now,
+          confirmDiscrepancy: false,
+        };
+        set({ draft });
+        return draft;
       },
       clearAll: () => {
         sessionStorage.removeItem("profitlens.recovered");
@@ -153,14 +229,21 @@ export const useWorkspace = create<Workspace>()(
     }),
     {
       name: "profitlens.v1",
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => storage),
       migrate: (persisted, version) => {
         const state = persisted as Workspace;
+        const next = { ...state };
         if (version < 2) {
-          return { ...state, scenarios: [], compareIds: [], draftScenario: null };
+          next.scenarios = [];
+          next.compareIds = [];
+          next.draftScenario = null;
         }
-        return state;
+        if (version < 3) {
+          next.plans = [];
+          next.materials = [];
+        }
+        return next;
       },
       onRehydrateStorage: () => () => {
         const flag = sessionStorage.getItem("profitlens.recovered");

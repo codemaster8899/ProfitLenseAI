@@ -38,10 +38,13 @@ Shipped:
 
 ## Phase 3 — Action and distribution
 
-- Practical action plan and marketing toolkit.
-- Shareable report.
-- PWA via `vite-plugin-pwa`.
-- Production hardening beyond the Phase 1 containers.
+Shipped:
+
+- A 30-day plan at `/dashboard/action-plan`, tied to the selected opportunities and the current scenario.
+- Editable customer drafts for reactivation, average order, acquisition, and retention. Nothing is sent to a messenger.
+- A report at `/dashboard/report`. The default share omits the business name, revenue, expenses, profit, and customer counts.
+- Installable PWA: manifest, original icons, and a service worker that leaves `/api` uncached.
+- History can reopen, duplicate, and delete an assessment together with its scenarios, plan, and drafts.
 
 A database is still optional. Add PostgreSQL only when accounts or public report links need it.
 

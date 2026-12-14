@@ -1,4 +1,5 @@
 import type { Analysis, ApiFailure, Baseline, BusinessProfile, Narrative } from "@/types/analysis";
+import type { MarketingItem, PlanTask } from "@/types/plan";
 
 export class ApiError extends Error {
   readonly failure: ApiFailure;
@@ -40,6 +41,44 @@ export function fetchNarrative(
     profile,
     confirm_metric_discrepancy: confirmDiscrepancy,
     language,
+  });
+}
+
+export type PlanResponse = {
+  source: "ai" | "demo" | "rules" | "unavailable";
+  error_code: string | null;
+  message: string;
+  tasks: PlanTask[];
+  opportunity_ids: string[];
+};
+
+export type ToolkitResponse = {
+  source: "ai" | "demo" | "rules" | "unavailable";
+  error_code: string | null;
+  message: string;
+  items: MarketingItem[];
+};
+
+export function fetchActionPlan(
+  profile: BusinessProfile,
+  language: "ru" | "en",
+  selected: string[],
+  preset: string,
+): Promise<PlanResponse> {
+  return post("/api/v1/action-plan", { profile, language, selected, preset });
+}
+
+export function fetchToolkit(
+  profile: BusinessProfile,
+  language: "ru" | "en",
+  opportunityId: string,
+  tone: string,
+): Promise<ToolkitResponse> {
+  return post("/api/v1/marketing-toolkit", {
+    profile,
+    language,
+    opportunity_id: opportunityId,
+    tone,
   });
 }
 

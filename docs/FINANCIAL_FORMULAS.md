@@ -1,5 +1,7 @@
 # Financial formulas
 
+Phase 3 does not change these formulas. The action plan and the report read the same outputs. They do not add a new total.
+
 Python `Decimal` is the only implementation of these formulas. Rounding mode is `ROUND_HALF_UP`. Money is quantized to `0.01` at each published money output. Rates stay at full precision until they enter a money formula. The engine rejects non-finite values, negatives where a magnitude cannot be negative, ratios outside `0`–`1`, and magnitudes above `10^12` for counts or `10^15` for money.
 
 Empty inputs are missing. Zero is a real observation. The engine never fills a missing business fact from an industry benchmark.
